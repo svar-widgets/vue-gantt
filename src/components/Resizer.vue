@@ -39,6 +39,7 @@ function down(ev) {
 
 	document.body.style.cursor = cursor.value;
 	document.body.style.userSelect = "none";
+	document.body.style.webkitUserSelect = "none";
 
 	window.addEventListener("mousemove", move);
 	window.addEventListener("mouseup", up);
@@ -52,6 +53,7 @@ function move(ev) {
 function stop() {
 	document.body.style.cursor = "";
 	document.body.style.userSelect = "";
+	document.body.style.webkitUserSelect = "";
 	window.removeEventListener("mousemove", move);
 	window.removeEventListener("mouseup", up);
 }

@@ -492,6 +492,9 @@ function onTabChange(ev) {
 
 .wx-gantt-editor .wx-editor-toolbar {
 	margin-bottom: 4px;
+	&.wx-topbar {
+		margin-bottom: 4px;
+	}
 	& .wx-toolbar {
 		padding-left: 0;
 		padding-right: 0;

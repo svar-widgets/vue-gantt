@@ -1,9 +1,12 @@
-import type { Component as VueComponent } from "vue";
+import type { Component as VueComponent, DefineComponent } from "vue";
 import { ContextMenu as BaseContextMenu } from "@svar-ui/vue-menu";
 import { Toolbar as BaseToolbar } from "@svar-ui/vue-toolbar";
 import { Editor as BaseEditor } from "@svar-ui/vue-editor";
 import {
 	HeaderMenu as BaseHeaderMenu,
+	ICellProps as IGridCellProps,
+	IHeaderCellProps as IGridHeaderCellProps,
+	IHeaderCellConfig as IGridHeaderCellConfig,
 	IColumnConfig as ITableColumn,
 } from "@svar-ui/vue-grid";
 
@@ -57,11 +60,28 @@ export type IInnerApi = Pick<
 	| "getLinkValidator"
 >;
 
-export interface IColumnConfig extends Omit<IGanttColumn, "header"> {
-	cell?: ITableColumn["cell"];
-	header?: ITableColumn["header"];
-	editor?: ITableColumn["editor"];
+export interface IColumnConfig extends Omit<IGanttColumn, "header" | "editor"> {
+	cell?: DefineComponent<ICellProps>;
+	header?: TColumnHeaderConfig;
+	editor?: ITableColumn["editor"] | false;
 }
+
+export interface ICellProps extends Omit<IGridCellProps, "api"> {
+	api: IInnerApi;
+}
+
+export interface IHeaderCellProps extends Omit<IGridHeaderCellProps, "api"> {
+	api: IInnerApi;
+}
+
+export interface IHeaderCellConfig extends Omit<IGridHeaderCellConfig, "cell"> {
+	cell?: DefineComponent<IHeaderCellProps>;
+}
+
+export type TColumnHeaderConfig =
+	| string
+	| IHeaderCellConfig
+	| (string | IHeaderCellConfig)[];
 
 export declare const Gantt: VueComponent<
 	{

@@ -5,9 +5,11 @@ import GroupCellText from "./GroupCellText.vue";
 const props = defineProps({
 	row: {},
 	column: {},
+	onaction: { type: Function },
 });
 
 const _ = inject("wx-i18n").getGroup("gantt");
+const api = inject("gantt-store");
 
 function getStyle(row, col) {
 	return `justify-content:${col.align};padding-left: ${
@@ -34,6 +36,8 @@ function getStyle(row, col) {
 				:is="column._cell"
 				:row="row"
 				:column="column"
+				:onaction="onaction"
+				:api="api"
 			/>
 			<GroupCellText v-else-if="row.$group" :row="row" />
 			<span v-else-if="row.$placeholder && !row.text" class="wx-hint">{{

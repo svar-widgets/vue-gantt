@@ -23,6 +23,8 @@ import { asDirective, subscribe } from "@svar-ui/lib-vue";
 
 import { Grid } from "@svar-ui/vue-grid";
 import TextCell from "./TextCell.vue";
+import CellWrapper from "./CellWrapper.vue";
+import HeaderCellWrapper from "./HeaderCellWrapper.vue";
 import ActionCell from "./ActionCell.vue";
 import ResourcesCell from "./ResourcesCell.vue";
 import EditorResourcesCell from "./EditorResourcesCell.vue";
@@ -120,7 +122,6 @@ function execAction(id, action) {
 			task: { text: _("New task") },
 			mode: "child",
 			show: true,
-			focus: id ? "grid" : null,
 		});
 	} else if (action === "open-task") {
 		const task = tasks.value.find(a => a.id === id);
@@ -386,24 +387,32 @@ const cols = computed(() => {
 	let colsArr = $_columns.value.map(col => {
 		col = { ...col };
 		const header = [...col.header];
-		header.forEach(line => {
+		header.forEach((line, i) => {
 			if (line.text) line.text = _(line.text);
+			if (!line.cell) return;
+			header[i] = {
+				...line,
+				_cell: line.cell,
+				cell: HeaderCellWrapper,
+			};
 		});
 		col.header = header;
 		// in readonly mode we must disable column inline editors entirely.
 		// otherwise grid will open per-cell editors on dblclick.
 		col.editor = props.readonly ? null : col.editor;
+		if (col.id === "text") {
+			if (col.cell) col._cell = col.cell;
+			col.cell = TextCell;
+		} else if (col.cell) {
+			col._cell = col.cell;
+			col.cell = CellWrapper;
+		}
 		return col;
 	});
 
-	const ti = colsArr.findIndex(c => c.id === "text");
 	const ai = colsArr.findIndex(c => c.id === "add-task");
 	const ri = colsArr.findIndex(c => c.id === "resources");
 
-	if (ti !== -1) {
-		if (colsArr[ti].cell) colsArr[ti]._cell = colsArr[ti].cell;
-		colsArr[ti].cell = TextCell;
-	}
 	if (ri !== -1) {
 		const resCol = colsArr[ri];
 		if (!resCol.cell) resCol.cell = ResourcesCell;
@@ -420,7 +429,7 @@ const cols = computed(() => {
 	if (ai !== -1 && !isSubGrid.value) {
 		colsArr[ai].cell = colsArr[ai].cell || ActionCell;
 		const header = colsArr[ai].header[0];
-		colsArr[ai].header[0].cell = header.cell || ActionCell;
+		if (!header.cell) colsArr[ai].header[0] = { ...header, cell: ActionCell };
 
 		if (props.readonly) {
 			colsArr.splice(ai, 1);

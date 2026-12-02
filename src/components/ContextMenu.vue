@@ -40,8 +40,6 @@ if (!l) {
 const _ = l.getGroup("gantt");
 
 const taskTypes = subscribeLater(() => props.api?.getReactiveState()?.taskTypes);
-const selected = subscribeLater(() => props.api?.getReactiveState()?.selected);
-const _selected = subscribeLater(() => props.api?.getReactiveState()?._selected);
 const splitTasks = subscribeLater(() => props.api?.getReactiveState()?.splitTasks);
 const summary = subscribeLater(() => props.api?.getReactiveState()?.summary);
 const groupBy = subscribeLater(() => props.api?.getReactiveState()?.groupBy);
@@ -53,7 +51,11 @@ const config = computed(() => ({
 	group: !!groupBy().value?.field,
 }));
 
-const tasks = computed(() => _selected().value ?? []);
+function getMenuTasks() {
+	return (props.api?.getState()._selected ?? []).filter(
+		t => !isPlaceholder(t.id)
+	);
+}
 
 const fullOptions = computed(() => getMenuOptions(config.value));
 
@@ -85,10 +87,11 @@ function applyLocale(options) {
 function buildOptions() {
 	if (!props.api) return [];
 	const items = cloneMenuItems(localizedOptions.value);
+	const tasks = getMenuTasks();
 	const setDisabled = data => {
 		data.forEach(item => {
 			if (item.isDisabled) {
-				item.disabled = tasks.value.some(task =>
+				item.disabled = tasks.some(task =>
 					item.isDisabled(
 						task,
 						props.api.getState(),
@@ -123,7 +126,7 @@ function itemResolver(id, ev) {
 		if (segmentIndex !== null) activeId = { id: task.id, segmentIndex };
 		else activeId = task.id;
 
-		if (!selected().value.includes(task.id)) {
+		if (!props.api.getState().selected.includes(task.id)) {
 			props.api.exec("select-task", { id: task.id });
 		}
 
@@ -144,13 +147,14 @@ function menuAction(ev) {
 
 function filterMenu(item) {
 	if (!props.api) return true;
+	const tasks = getMenuTasks();
 	let result = props.filter
-		? tasks.value.every(task => props.filter(item, task))
+		? tasks.every(task => props.filter(item, task))
 		: true;
 
 	if (result) {
 		if (item.isHidden)
-			result = !tasks.value.some(task =>
+			result = !tasks.some(task =>
 				item.isHidden(task, props.api.getState(), activeId)
 			);
 	}

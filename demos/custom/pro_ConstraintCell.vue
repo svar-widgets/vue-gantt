@@ -1,16 +1,18 @@
 <script setup>
-import { inject, computed } from "vue";
+import { computed } from "vue";
 import { setID } from "@svar-ui/lib-dom";
-import { subscribe } from "@svar-ui/lib-vue";
+import { subscribeLater } from "@svar-ui/lib-vue";
 
 const props = defineProps({
 	row: {},
 	column: {},
+	api: {},
 });
 
-const api = inject("gantt-store");
-const { conflicts } = api.getReactiveState();
-const $conflicts = subscribe(conflicts);
+const conflicts = subscribeLater(
+	() => props.api?.getReactiveState()?.conflicts,
+);
+const $conflicts = computed(() => conflicts().value);
 
 const taskId = computed(() => props.row.$id || props.row.id);
 const isViolated = computed(() =>

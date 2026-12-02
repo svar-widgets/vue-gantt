@@ -140,7 +140,6 @@ const onExpandEnd = () => {
 
 const containerWidth = ref(0);
 const chartContainer = ref(null);
-const scalesDiv = ref(null);
 const rightContainerHeight = ref(0);
 const rightContainerWidth = ref(0);
 const rightScrollTop = ref(0);
@@ -210,7 +209,6 @@ const leftSizes = computed(() => ({
 }));
 const rightSizes = computed(() => ({
 	rowHeight: $cellHeight.value,
-	headerHeight: 0,
 }));
 const rowStyle = computed(() => {
 	const css = $cellBorders.value === "column" ? "wx-column-border" : "";
@@ -244,10 +242,7 @@ const leftHasHScroll = computed(
 );
 
 watchEffect(() => {
-	const left = $scrollLeft.value;
-	rightApi?.exec("scroll-to", { left });
-	if (scalesDiv.value && Math.abs(scalesDiv.value.scrollLeft - left) > 1)
-		scalesDiv.value.scrollLeft = left;
+	rightApi?.exec("scroll-to", { left: $scrollLeft.value ?? 0 });
 });
 
 function onClick(ev) {
@@ -439,7 +434,7 @@ observeSize(rightContainerDiv, el => {
 				<div
 					class="wx-timescale-viewport"
 					:class="{ 'wx-v-scroll-reserve': rightHasVScroll }"
-					ref="scalesDiv"
+					:style="`--wx-scale-offset: ${-($scrollLeft ?? 0)}px;`"
 				>
 					<TimeScales :api="props.api" />
 				</div>
@@ -450,6 +445,7 @@ observeSize(rightContainerDiv, el => {
 				>
 					<Grid
 						:init="initRight"
+						:header="false"
 						:columns="rightColumns"
 						:data="$rResources"
 						:sizes="rightSizes"
@@ -510,6 +506,12 @@ observeSize(rightContainerDiv, el => {
 	flex: 0 0 auto;
 	overflow: hidden;
 }
+/* shifted by layout, not by scrollLeft: the browser clamps scrollLeft
+   while the scale is narrower than the viewport, and sticky cell labels
+   need the viewport to stay the scroll container */
+.wx-timescale-viewport > :deep(.wx-scale) {
+	margin-left: var(--wx-scale-offset);
+}
 /* match right grid body width when it has a V scrollbar — else timescales
    shows cells past the right grid's last visible column at horizontal-max */
 .wx-timescale-viewport.wx-v-scroll-reserve {
@@ -558,9 +560,6 @@ observeSize(rightContainerDiv, el => {
 	--wx-table-header-background: var(--wx-background);
 	--wx-table-header-border: var(--wx-gantt-border);
 	--wx-table-header-cell-border: var(--wx-gantt-border);
-}
-.wx-grid-scale-container :deep(.wx-grid .wx-header) {
-	display: none;
 }
 .wx-resource-grid :deep(.wx-grid .wx-table-box),
 .wx-grid-scale-container :deep(.wx-grid .wx-table-box) {

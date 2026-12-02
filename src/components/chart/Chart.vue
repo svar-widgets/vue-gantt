@@ -326,6 +326,7 @@ onUnmounted(() => {
 	width: 2px;
 	height: 100%;
 	text-align: center;
+	-webkit-user-select: none;
 	user-select: none;
 	transform: scaleX(-1);
 	background: var(--wx-gantt-marker-color);

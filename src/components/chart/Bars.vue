@@ -501,10 +501,12 @@ function up() {
 
 function startDrag() {
 	document.body.style.userSelect = "none";
+	document.body.style.webkitUserSelect = "none";
 	if (container.value) container.value.style.cursor = "";
 }
 function endDrag() {
 	document.body.style.userSelect = "";
+	document.body.style.webkitUserSelect = "";
 	if (container.value) container.value.style.cursor = "";
 }
 
@@ -512,11 +514,7 @@ function onDblClick(e) {
 	if (!props.readonly) {
 		const id = locateID(e.target);
 		if (id && !e.target.classList.contains("wx-link")) {
-			const segmentIndex = locateID(e.target, "data-segment");
-			api.exec("show-editor", {
-				id,
-				...(segmentIndex !== null && { segmentIndex }),
-			});
+			api.exec("show-editor", { id });
 		}
 	}
 }
@@ -552,12 +550,10 @@ function onClick(e) {
 			api.exec("delete-link", { id: selectedLinkId.value });
 			selectedLinkId.value = null;
 		} else {
-			const segmentIndex = locateID(e.target, "data-segment");
 			api.exec("select-task", {
 				id,
 				toggle: e.ctrlKey || e.metaKey,
 				range: e.shiftKey,
-				...(segmentIndex !== null && { segmentIndex }),
 			});
 		}
 	}

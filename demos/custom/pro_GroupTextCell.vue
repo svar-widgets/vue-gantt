@@ -2,16 +2,16 @@
 defineOptions({ inheritAttrs: false });
 
 import { inject, computed } from "vue";
-import { subscribe } from "@svar-ui/lib-vue";
-
-const _ = inject("wx-i18n").getGroup("gantt");
-const api = inject("gantt-store");
-const { groupBy } = api.getReactiveState();
-const $groupBy = subscribe(groupBy);
+import { subscribeLater } from "@svar-ui/lib-vue";
 
 const props = defineProps({
 	row: {},
+	api: {},
 });
+
+const _ = inject("wx-i18n").getGroup("gantt");
+const groupBy = subscribeLater(() => props.api?.getReactiveState()?.groupBy);
+const $groupBy = computed(() => groupBy().value);
 
 const isGroup = computed(() => $groupBy.value?.field && props.row.$group);
 
