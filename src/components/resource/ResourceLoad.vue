@@ -1,5 +1,14 @@
 <script setup>
-import { ref, computed, watch, watchEffect, onMounted, inject, provide } from "vue";
+import {
+	ref,
+	computed,
+	watch,
+	watchEffect,
+	watchPostEffect,
+	onMounted,
+	inject,
+	provide,
+} from "vue";
 import { locateID } from "@svar-ui/lib-dom";
 import {
 	getResourceColumns,
@@ -32,9 +41,9 @@ import {
 	getSortMarks,
 	getScrollbarWidth,
 	getColumnStyle,
-} from "../../helpers/grid";
+} from "../../helpers/grid.js";
 import { getResizerUi } from "../../helpers/resizer.js";
-import { createZoomWheelHandler } from "../../helpers/zoom";
+import { createZoomWheelHandler } from "../../helpers/zoom.js";
 
 const props = defineProps({
 	api: {},
@@ -241,8 +250,9 @@ const leftHasHScroll = computed(
 		gridClientWidth.value + (rightHasVScroll.value ? scrollbarWidth.value : 0)
 );
 
-watchEffect(() => {
-	rightApi?.exec("scroll-to", { left: $scrollLeft.value ?? 0 });
+watchPostEffect(() => {
+	const left = $scrollLeft.value ?? 0;
+	rightApi?.exec("scroll-to", { left });
 });
 
 function onClick(ev) {

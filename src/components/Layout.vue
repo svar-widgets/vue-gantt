@@ -1,7 +1,15 @@
 <script setup>
 defineOptions({ name: "GanttLayout" });
 
-import { ref, computed, watch, watchEffect, onMounted, onUnmounted, inject } from "vue";
+import {
+	ref,
+	computed,
+	watch,
+	watchPostEffect,
+	onMounted,
+	onUnmounted,
+	inject,
+} from "vue";
 import { hotkeys } from "@svar-ui/grid-store";
 import { toggleGridChart, toggleChartSubGrid } from "@svar-ui/gantt-store";
 import { asDirective, subscribe } from "@svar-ui/lib-vue";
@@ -183,7 +191,7 @@ function syncScroll() {
 		ganttDiv.value.scrollTop = $rScrollTop.value;
 }
 
-watchEffect(() => {
+watchPostEffect(() => {
 	// access $rScrollTop.value to track it as dependency
 	$rScrollTop.value;
 	syncScroll();

@@ -1,3 +1,11 @@
+## 2.8.5
+
+### Fixes
+
+-   ResourceLoad doesn't follow the horizontal scroll of the Gantt chart
+-   Scroll position is lost after zooming out
+-   A grid cell loses focus after inline editing
+
 ## 2.8.4
 
 ### Fixes

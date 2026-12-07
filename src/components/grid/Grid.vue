@@ -11,7 +11,7 @@ import {
 	onUnmounted,
 } from "vue";
 import { locateID } from "@svar-ui/lib-dom";
-import { reorder, followReorder } from "../../helpers/reorder";
+import { reorder, followReorder } from "../../helpers/reorder.js";
 import {
 	prepareEditTask,
 	setTaskResources,
@@ -39,7 +39,7 @@ import {
 	getColumnsWidth,
 	getSortMarks,
 	getColumnStyle,
-} from "../../helpers/grid";
+} from "../../helpers/grid.js";
 
 const vReorder = asDirective(reorder);
 const vFollowReorder = asDirective(followReorder);

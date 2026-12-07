@@ -1,6 +1,6 @@
 {
   "name": "@svar-ui/vue-gantt",
-  "version": "2.8.4",
+  "version": "2.8.5",
   "description": "SVAR Vue Gantt library",
   "productTag": "gantt",
   "productTrial": true,
@@ -14,7 +14,10 @@
     "lint": "eslint . --report-unused-disable-directives",
     "preview": "vite preview",
     "prepare": "husky",
-    "prettier": "prettier --write ./src/ ./demos/"
+    "prettier": "prettier --write ./src/ ./demos/ ./tests/",
+    "test": "tests/run.sh",
+    "test:refs": "TARGET=svelte tests/run.sh",
+    "test:start": "vite --config tests/vite.config.js --open"
   },
   "exports": {
     ".": {
@@ -44,21 +47,21 @@
     "@svar-ui/lib-dom": "0.14.2",
     "@svar-ui/lib-state": "1.10.1",
     "@svar-ui/lib-vue": "1.1.1",
-    "@svar-ui/vue-core": "2.6.2",
-    "@svar-ui/vue-editor": "2.7.1",
-    "@svar-ui/vue-grid": "2.7.8",
-    "@svar-ui/vue-menu": "2.6.2",
-    "@svar-ui/vue-toolbar": "2.6.2"
+    "@svar-ui/vue-core": "2.6.3",
+    "@svar-ui/vue-editor": "2.7.2",
+    "@svar-ui/vue-grid": "2.7.9",
+    "@svar-ui/vue-menu": "2.6.3",
+    "@svar-ui/vue-toolbar": "2.6.3"
   },
   "peerDependencies": {
     "vue": "^3.0.0"
   },
   "devDependencies": {
+    "@svar-ui/vue-comments": "2.6.3",
+    "@svar-ui/vue-excel-import": "2.7.2",
+    "@svar-ui/vue-filter": "2.6.3",
+    "@svar-ui/vue-tasklist": "2.6.3",
     "@vitejs/plugin-vue": "^6.0.1",
-    "@svar-ui/vue-comments": "2.6.2",
-    "@svar-ui/vue-excel-import": "2.7.1",
-    "@svar-ui/vue-filter": "2.6.2",
-    "@svar-ui/vue-tasklist": "2.6.2",
     "eslint": "^9.35.0",
     "eslint-plugin-vue": "^10.5.1",
     "globals": "^16.5.0",

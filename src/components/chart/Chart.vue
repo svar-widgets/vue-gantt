@@ -1,7 +1,15 @@
 <script setup>
 defineOptions({ name: "GanttChartChart" });
 
-import { ref, computed, watch, watchEffect, onMounted, onUnmounted, inject } from 'vue';
+import {
+	ref,
+	computed,
+	watch,
+	watchPostEffect,
+	onMounted,
+	onUnmounted,
+	inject,
+} from 'vue';
 
 import CellGrid from './CellGrid.vue';
 import Bars from './Bars.vue';
@@ -11,7 +19,7 @@ import SCurve from './SCurve.vue';
 import { hotkeys } from '@svar-ui/grid-store';
 import { setID } from '@svar-ui/lib-dom';
 import { asDirective, subscribe } from '@svar-ui/lib-vue';
-import { createZoomWheelHandler } from '../../helpers/zoom';
+import { createZoomWheelHandler } from '../../helpers/zoom.js';
 
 const vHotkeys = asDirective(hotkeys);
 
@@ -79,7 +87,7 @@ watch([$rScrollTop, chartHeight, $cellHeight], () => {
 
 const chartGridHeight = computed(() => Math.max(chartHeight.value, props.fullHeight));
 
-watchEffect(() => {
+watchPostEffect(() => {
 	// access the values to track them as dependencies
 	chartGridHeight.value;
 	chartHeight.value;
