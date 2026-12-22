@@ -21,6 +21,7 @@ const props = defineProps({
 	autoSave: {},
 	segments: {},
 	onextchange: { type: Function },
+	readonly: { type: Boolean, default: false },
 });
 
 const onchange = props.onextchange;
@@ -165,6 +166,7 @@ function onedit(id, column, value) {
 			:onaction="onaction"
 			:data="segmentsState"
 			:onedit="onedit"
+			:readonly="readonly"
 		/>
 		<div v-else class="wx-nodata">{{ _("No segments") }}</div>
 	</div>

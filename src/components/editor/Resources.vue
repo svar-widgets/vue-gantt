@@ -18,6 +18,7 @@ const props = defineProps({
 	autoSave: {},
 	onextchange: { type: Function },
 	taskAssignments: { default: null },
+	readonly: { type: Boolean, default: false },
 });
 
 const onchange = props.onextchange;
@@ -32,6 +33,11 @@ const $_assignments = subscribe(_assignments, true);
 
 const gridApi = ref(undefined);
 const newRowId = ref(null);
+
+// the not saved row is lost when the grid switches to readonly
+watchEffect(() => {
+	if (props.readonly) newRowId.value = null;
+});
 
 // writable derived: recomputed from the store, can be overridden locally
 const taskResources = ref([]);
@@ -243,9 +249,10 @@ function addRow(id) {
 			:onedit="onEdit"
 			:data="taskResources"
 			:sizes="{ rowHeight: 52 }"
+			:readonly="readonly"
 		/>
 		<div v-else class="wx-nodata">{{ _("No assignments") }}</div>
-		<div class="wx-button-wrapper">
+		<div v-if="!readonly" class="wx-button-wrapper">
 			<Button
 				:disabled="addingDisabled"
 				icon="wxi-plus"

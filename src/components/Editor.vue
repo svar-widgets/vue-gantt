@@ -47,9 +47,12 @@ registerEditorItem("twostate", TwoState);
 registerEditorItem("slider", Slider);
 registerEditorItem("counter", Counter);
 registerEditorItem("links", Links);
+registerEditorItem("links", Links, { readonly: true });
 registerEditorItem("checkbox", Checkbox);
 registerEditorItem("resources", Resources);
+registerEditorItem("resources", Resources, { readonly: true });
 registerEditorItem("segments", Segments);
+registerEditorItem("segments", Segments, { readonly: true });
 registerEditorItem("constraint", Constraint);
 registerToolbarItem("tabs", Tabs);
 
@@ -146,6 +149,8 @@ const task = computed(() => {
 					values[key] = dateFormat(value);
 				} else if (comp === "slider" && key === "progress") {
 					values[key] = `${value}%`;
+				} else if (comp === "checkbox") {
+					values[key] = !!value;
 				} else if (comp === "constraint") {
 					const kind = defaultConstraintTypes.find(
 						t => t.id === value?.type
@@ -232,7 +237,10 @@ function normalizeItems(items, area = "form") {
 			}
 
 			if (item.comp === "slider" && item.key === "progress") {
-				item.labelTemplate = value => `${_(item.label)} ${value}%`;
+				// the readonly Editor shows the value below the label
+				item.labelTemplate = props.readonly
+					? undefined
+					: value => `${_(item.label)} ${value}%`;
 			}
 			if (item.text) item.text = _(item.text);
 			if (item.label) item.label = _(item.label);
@@ -280,6 +288,20 @@ watch(editorBatches, batches => {
 
 const editorKeys = computed(() => editorItems.value.map(i => i.key));
 
+// keeps tabs and the close button, with spacers that align them
+function getReadonlyButtons(items) {
+	const kept = items.flatMap(item => {
+		if (Array.isArray(item.items)) {
+			const nested = getReadonlyButtons(item.items);
+			return nested.length ? { ...item, items: nested } : [];
+		}
+		const keep =
+			item.id === "tabs" || item.id === "close" || item.comp === "spacer";
+		return keep ? item : [];
+	});
+	return kept.some(item => item.comp !== "spacer") ? kept : [];
+}
+
 function normalizeBar(bar, batches, type) {
 	bar = typeof bar !== "object" ? {} : { ...bar };
 	if (!bar.items) {
@@ -293,6 +315,9 @@ function normalizeBar(bar, batches, type) {
 			schedule: schedule().value,
 		});
 	}
+	// copy all items, as the code below must not change the app's config
+	bar.items = filterEditorButtons(bar.items, () => true);
+	if (props.readonly) bar.items = getReadonlyButtons(bar.items);
 	bar.items = filterEditorButtons(bar.items, item => {
 		if (item.id === "tabs") {
 			item.type = item.type || type;
@@ -311,12 +336,12 @@ function normalizeBar(bar, batches, type) {
 }
 
 const normalizedTopBar = computed(() => {
-	if (!props.topBar || props.readonly) return false;
+	if (!props.topBar) return false;
 	return normalizeBar(props.topBar, editorBatches.value, "top");
 });
 
 const normalizedBottomBar = computed(() => {
-	if (!props.bottomBar || props.readonly) return false;
+	if (!props.bottomBar) return false;
 	return normalizeBar(props.bottomBar, editorBatches.value, "bottom");
 });
 
@@ -386,7 +411,12 @@ function handleChange(ev) {
 	if (input) inProgress.value = true;
 
 	const values = inclusiveEnd().value
-		? fromInclusiveTask(update, key, storedValues.value)
+		? fromInclusiveTask(
+				update,
+				key,
+				storedValues.value,
+				props.api.getTaskCalendar(storedValues.value)
+			)
 		: { ...update };
 	storedValues.value = normalizeTask(values, key, input);
 	ev.update = inclusiveEnd().value

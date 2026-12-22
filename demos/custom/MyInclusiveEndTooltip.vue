@@ -9,20 +9,27 @@ const props = defineProps({
 
 const mask = "dd-MM-yyyy";
 
-// custom content gets the stored (exclusive) end, convert it here
-const shownEnd = date =>
-	props.api.getState().inclusiveEnd ? addDays(date, -1) : date;
+// custom content gets stored dates: a task's end and a milestone's start
+// are the 00:00 after the last working day, convert them here
+const shownEnd = (date, task) =>
+	props.api.getState().inclusiveEnd
+		? (props.api.getTaskCalendar(task)?.getPreviousWorkingDay(date) ??
+			addDays(date, -1))
+		: date;
 
 const rows = computed(() => {
 	const task = props.data?.task;
 	if (!task) return [];
 	const res = [{ label: "Name", value: task.text }];
-	if (task.start)
-		res.push({ label: "Start date", value: format(task.start, mask) });
+	if (task.start) {
+		const start =
+			task.type === "milestone" ? shownEnd(task.start, task) : task.start;
+		res.push({ label: "Start date", value: format(start, mask) });
+	}
 	if (task.end)
 		res.push({
 			label: "End date",
-			value: format(shownEnd(task.end), mask),
+			value: format(shownEnd(task.end, task), mask),
 		});
 	return res;
 });

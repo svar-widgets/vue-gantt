@@ -1,4 +1,5 @@
 <script setup>
+import { computed } from "vue";
 import { Grid } from "@svar-ui/vue-grid";
 import { locateID } from "@svar-ui/lib-dom";
 
@@ -9,7 +10,16 @@ const props = defineProps({
 	onedit: { type: Function },
 	sizes: {},
 	oninit: { type: Function },
+	readonly: { type: Boolean, default: false },
 });
+
+const gridColumns = computed(() =>
+	props.readonly
+		? props.columns
+				.filter(col => col.id !== "delete")
+				.map(col => ({ ...col, editor: undefined }))
+		: props.columns
+);
 
 function onClick(e) {
 	const id = locateID(e);
@@ -31,7 +41,7 @@ function init(tApi) {
 	<div class="wx-table" @click="onClick">
 		<Grid
 			:init="init"
-			:columns="columns"
+			:columns="gridColumns"
 			:data="data"
 			:select="false"
 			:columnStyle="col =>

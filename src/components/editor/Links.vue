@@ -14,6 +14,7 @@ const props = defineProps({
 	onextchange: { type: Function },
 	batch: { default: "links" },
 	edits: { default: null },
+	readonly: { type: Boolean, default: false },
 });
 
 const { activeTask, links, tasks, schedule } = props.api.getReactiveState();
@@ -202,6 +203,7 @@ const isMessage = computed(() => {
 					:sizes="{
 						rowHeight: 44,
 					}"
+					:readonly="readonly"
 				/>
 			</template>
 		</template>

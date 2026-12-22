@@ -4,7 +4,7 @@ import { Button, Icon } from "@svar-ui/vue-core";
 import { dateToString, locale } from "@svar-ui/lib-dom";
 import { en } from "@svar-ui/gantt-locales";
 import { en as coreEn } from "@svar-ui/core-locales";
-import { defaultConstraintTypes } from "@svar-ui/gantt-store";
+import { defaultConstraintTypes, toInclusiveTask } from "@svar-ui/gantt-store";
 import { subscribeLater } from "@svar-ui/lib-vue";
 
 const props = defineProps({
@@ -42,6 +42,9 @@ const tasks = subscribeLater(() => props.api?.getReactiveState()?.tasks, true);
 const scaleHeight = subscribeLater(
 	() => props.api?.getReactiveState()?.scaleHeight
 );
+const inclusiveEnd = subscribeLater(
+	() => props.api?.getReactiveState()?.inclusiveEnd
+);
 
 const open = computed(() => !!showConflicts().value);
 
@@ -58,6 +61,13 @@ const headerHeight = computed(() => (scaleHeight().value ?? 36) + "px");
 function taskText(id) {
 	if (id == null) return "—";
 	return tasks().value?.byId?.(id)?.text ?? String(id);
+}
+
+function getConstraint(id) {
+	const task = id == null ? null : tasks().value?.byId?.(id);
+	return inclusiveEnd().value && task?.constraint
+		? toInclusiveTask(task, props.api.getTaskCalendar(task)).constraint
+		: task?.constraint;
 }
 
 function itemTitle(row) {
@@ -101,7 +111,7 @@ function liveLink(row) {
 }
 
 function rowConstraint(row) {
-	return tasks().value?.byId?.(row.task)?.constraint;
+	return getConstraint(row.task);
 }
 
 function resolve(row, action) {

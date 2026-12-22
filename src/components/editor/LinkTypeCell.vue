@@ -16,7 +16,7 @@ const label = computed(() => {
 <template>
 	<div class="wx-wrapper">
 		<div class="wx-text">{{ label }}</div>
-		<i v-if="row" class="wxi-angle-down"></i>
+		<i v-if="row && column?.editor" class="wxi-angle-down"></i>
 	</div>
 </template>
 
